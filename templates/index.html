@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Lost & Found</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .match-results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .match-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+        
+        .score {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+        }
+        
+        .chat-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .chat-container.active {
+            display: block;
+        }
+        
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .chat-header h3 {
+            color: #333;
+        }
+        
+        .close-chat {
+            background: #ddd;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .message.sent {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .message.received {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+            margin-right: auto;
+        }
+        
+        .message-sender {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+        
+        .message-time {
+            font-size: 0.75em;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+        
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .chat-input-group button {
+            padding: 10px 20px;
+            width: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <h1>🐾 Pet Lost & Found</h1>
+                <p>Help reunite lost pets with their owners</p>
+            </div>
+            <div style="color:white; text-align:right; position:relative">
+                <div style="display:flex; gap:12px; align-items:center; justify-content:flex-end">
+                    <div style="text-align:right">
+                        <div>Signed in as <strong>{{ user }}</strong></div>
+                        <div style="font-size:0.85em; opacity:0.95">Phone: <strong>{{ phone }}</strong></div>
+                        <div style="font-size:0.85em; opacity:0.95">Location: <strong>{{ location }}</strong></div>
+                    </div>
+                    <div id="notifBell" style="cursor:pointer;">
+                        <span id="notifCount" style="background:#ff4757;color:white;padding:4px 8px;border-radius:999px;font-weight:700;display:none">0</span>
+                    </div>
+                </div>
+                <div style="margin-top:6px"><a href="/logout" style="color:white; text-decoration:underline">Sign out</a></div>
+
+                <div id="notifDropdown" style="display:none; position:absolute; right:0; top:60px; width:320px; background:white; color:#333; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); padding:12px; z-index:40">
+                    <h4 style="margin:0 0 8px 0">Notifications</h4>
+                    <div id="notifList" style="max-height:280px; overflow:auto"></div>
+                    <div style="text-align:right; margin-top:8px"><button onclick="markRead()">Mark all read</button></div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content">
+            <!-- Lost Pet Report -->
+            <div class="card">
+                <h2>Report Lost Pet</h2>
+                <form id="lostForm">
+                    <div class="form-group">
+                        <label for="lostPetName">Pet Name:</label>
+                        <input type="text" id="lostPetName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lostSpecies">Species:</label>
+                        <select id="lostSpecies" required>
+                            <option value="">Select species</option>
+                            <option value="dog">Dog</option>
+                            <option value="cat">Cat</option>
+                            <option value="bird">Bird</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="lostColor">Color:</label>
+                        <input type="text" id="lostColor" placeholder="e.g., brown, black and white">
+                    </div>
+                    <div class="form-group">
+                        <label for="lostLocation">Last Seen Location:</label>
+                        <input type="text" id="lostLocation" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lostNotes">Additional Notes:</label>
+                        <textarea id="lostNotes"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="lostReward">Reward (cash)</label>
+                        <input type="number" id="lostReward" step="0.01" placeholder="e.g., 25.00" />
+                    </div>
+                    <div class="form-group">
+                        <label for="lostImage">Pet Photo:</label>
+                        <input type="file" id="lostImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Report Lost Pet</button>
+                    <div class="loading" id="lostLoading">Processing...</div>
+                    <div class="match-results" id="lostMatches"></div>
+                </form>
+            </div>
+            
+            <!-- Found Pet Report -->
+            <div class="card">
+                <h2>Report Found Pet</h2>
+                <form id="foundForm">
+                    <div class="form-group">
+                        <label for="foundPetName">Pet Name (if known):</label>
+                        <input type="text" id="foundPetName">
+                    </div>
+                    <div class="form-group">
+                        <label for="foundSpecies">Species:</label>
+                        <select id="foundSpecies" required>
+                            <option value="">Select species</option>
+                            <option value="dog">Dog</option>
+                            <option value="cat">Cat</option>
+                            <option value="bird">Bird</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="foundColor">Color:</label>
+                        <input type="text" id="foundColor" placeholder="e.g., brown, black and white">
+                    </div>
+                    <div class="form-group">
+                        <label for="foundLocation">Found Location:</label>
+                        <input type="text" id="foundLocation" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="foundNotes">Additional Notes:</label>
+                        <textarea id="foundNotes"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="foundReward">Reward (cash)</label>
+                        <input type="number" id="foundReward" step="0.01" placeholder="e.g., 25.00" />
+                    </div>
+                    <div class="form-group">
+                        <label for="foundImage">Pet Photo:</label>
+                        <input type="file" id="foundImage" accept="image/*" required>
+                    </div>
+                    <button type="submit">Report Found Pet</button>
+                    <div class="loading" id="foundLoading">Processing...</div>
+                    <div class="match-results" id="foundMatches"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="chat-container" id="chatContainer">
+            <div class="chat-header">
+                <h3>💬 Chat with Match</h3>
+                <button class="close-chat" onclick="closeChat()">Close</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-group">
+                <input type="text" id="chatInput" placeholder="Type your message..." />
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Poll notifications and display
+        let notifDropdownVisible = false;
+        document.getElementById('notifBell').addEventListener('click', () => {
+            notifDropdownVisible = !notifDropdownVisible;
+            document.getElementById('notifDropdown').style.display = notifDropdownVisible ? 'block' : 'none';
+            if (notifDropdownVisible) loadNotifications();
+        });
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch('/notifications');
+                const data = await res.json();
+                const list = document.getElementById('notifList');
+                const countSpan = document.getElementById('notifCount');
+                list.innerHTML = '';
+                const notes = data.notifications || [];
+                let unseen = 0;
+                notes.forEach(n => {
+                    if (!n.seen) unseen++;
+                    const el = document.createElement('div');
+                    el.style.padding = '8px';
+                    el.style.borderBottom = '1px solid #eee';
+                    el.innerHTML = `<div style="font-size:0.95em">${n.message}</div><div style="font-size:0.8em; opacity:0.7">${new Date(n.timestamp).toLocaleString()}</div>${n.chatRoom?`<div style=\"margin-top:6px\"><button onclick=\"openChat('${n.chatRoom}')\">Open Chat</button></div>`:''}`;
+                    list.appendChild(el);
+                });
+                if (unseen > 0) { countSpan.style.display = 'inline-block'; countSpan.textContent = unseen; } else { countSpan.style.display = 'none'; }
+            } catch (e) {
+                console.error('Failed loading notifications', e);
+            }
+        }
+
+        async function markRead() {
+            try {
+                await fetch('/notifications/mark_read', { method: 'POST' });
+                await loadNotifications();
+            } catch (e) { console.error(e); }
+        }
+
+        // Poll every 8 seconds for new notifications
+        setInterval(loadNotifications, 8000);
+        // initial load
+        loadNotifications();
+
+        // Service worker + push subscription flow (only if server returns a publicKey)
+        async function initPush() {
+            try {
+                const r = await fetch('/vapid_public_key');
+                const { publicKey } = await r.json();
+                if (!publicKey) return; // not configured
+
+                if ('serviceWorker' in navigator && 'PushManager' in window) {
+                    const reg = await navigator.serviceWorker.register('/static/sw.js');
+                    const sub = await reg.pushManager.getSubscription();
+                    if (!sub) {
+                        const convertedVapidKey = urlBase64ToUint8Array(publicKey);
+                        const newSub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: convertedVapidKey });
+                        await fetch('/subscribe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(newSub) });
+                    } else {
+                        await fetch('/subscribe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(sub) });
+                    }
+                }
+            } catch (e) {
+                console.error('Push init failed', e);
+            }
+        }
+
+        // helper: convert VAPID key
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        initPush();
+        let currentChatRoomId = null;
+        let currentUserId = null;
+
+        function generateUserId() {
+            if (!currentUserId) {
+                currentUserId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', currentUserId);
+            }
+            return currentUserId;
+        }
+
+        function openChat(chatRoomId) {
+            if (!chatRoomId) {
+                alert('No chat room available for this match');
+                return;
+            }
+            currentChatRoomId = chatRoomId;
+            document.getElementById('chatContainer').classList.add('active');
+            loadChatHistory();
+        }
+
+        function closeChat() {
+            currentChatRoomId = null;
+            document.getElementById('chatContainer').classList.remove('active');
+            document.getElementById('chatMessages').innerHTML = '';
+            document.getElementById('chatInput').value = '';
+        }
+
+        async function loadChatHistory() {
+            if (!currentChatRoomId) return;
+
+            try {
+                const response = await fetch(`/chat/history?roomId=${currentChatRoomId}`);
+                const data = await response.json();
+                const messagesDiv = document.getElementById('chatMessages');
+                messagesDiv.innerHTML = '';
+
+                if (data.messages && data.messages.length > 0) {
+                    data.messages.forEach(msg => {
+                        const isOwn = msg.sender === generateUserId();
+                        const messageEl = document.createElement('div');
+                        messageEl.className = `message ${isOwn ? 'sent' : 'received'}`;
+                        messageEl.innerHTML = `
+                            <div class="message-sender">${msg.sender}</div>
+                            <div>${msg.message}</div>
+                            <div class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+                        `;
+                        messagesDiv.appendChild(messageEl);
+                    });
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message || !currentChatRoomId) return;
+
+            try {
+                const response = await fetch('/chat/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        roomId: currentChatRoomId,
+                        sender: generateUserId(),
+                        message: message,
+                    })
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    await loadChatHistory();
+                } else {
+                    alert('Error sending message');
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('Failed to send message');
+            }
+        }
+
+        document.getElementById('chatInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        generateUserId();
+
+        async function handleReport(formId, kind) {
+            const form = document.getElementById(formId);
+            const loadingDiv = document.getElementById(formId.replace('Form', 'Loading'));
+            const matchesDiv = document.getElementById(formId.replace('Form', 'Matches'));
+            
+            const file = form.querySelector('input[type="file"]').files[0];
+            if (!file) {
+                alert('Please select an image');
+                return;
+            }
+
+            loadingDiv.style.display = 'block';
+            matchesDiv.style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const response = await fetch('/report', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            kind: kind,
+                            petName: form.querySelector('input[id*="PetName"]').value,
+                            species: form.querySelector('select[id*="Species"]').value,
+                            color: form.querySelector('input[id*="Color"]').value,
+                            location: form.querySelector('input[id*="Location"]').value,
+                            notes: form.querySelector('textarea').value,
+                            reward: form.querySelector('input[id*="Reward"]').value,
+                            imageData: e.target.result,
+                        })
+                    });
+
+                    const data = await response.json();
+                    loadingDiv.style.display = 'none';
+
+                    if (data.matches && data.matches.length > 0) {
+                        matchesDiv.innerHTML = '<h3>🎉 Possible Matches Found!</h3>';
+                        data.matches.forEach((match, idx) => {
+                            matchesDiv.innerHTML += `
+                                <div class="match-item">
+                                    <strong>${idx + 1}. ${match.report.pet_name || 'Unknown'}</strong>
+                                    <p>Species: ${match.report.species}</p>
+                                    <p>Color: ${match.report.color}</p>
+                                    <p>Location: ${match.report.location}</p>
+                                    <p>Notes: ${match.report.notes || 'N/A'}</p>
+                                    <p>Reward: ${match.report.reward ? ('₹' + (parseFloat(match.report.reward).toFixed(2))) : 'N/A'}</p>
+                                    <span class="score">Match: ${(match.score * 100).toFixed(1)}%</span>
+                                    ${data.chatRoom ? `<button onclick="openChat('${data.chatRoom}')" style="margin-top: 10px; width: 100%; padding: 8px;">💬 Start Chat</button>` : ''}
+                                </div>
+                            `;
+                        });
+                        matchesDiv.style.display = 'block';
+                    } else {
+                        matchesDiv.innerHTML = '<p>No matches found yet. Your report has been saved.</p>';
+                        matchesDiv.style.display = 'block';
+                    }
+
+                    form.reset();
+                } catch (error) {
+                    loadingDiv.style.display = 'none';
+                    alert('Error submitting report: ' + error.message);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('lostForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleReport('lostForm', 'lost');
+        });
+
+        document.getElementById('foundForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleReport('foundForm', 'found');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — Pet Lost & Found</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f3f4f6; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+        .card { background:white; padding:24px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.08); width:320px }
+        input { width:100%; padding:10px; margin:8px 0; border:1px solid #ddd; border-radius:4px }
+        button { width:100%; padding:10px; background:#667eea; color:white; border:none; border-radius:4px }
+        .help { font-size:0.9em; color:#555; margin-top:10px }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Sign in</h2>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div style="color:crimson; margin-bottom:8px">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+        <form method="post" action="/login">
+            <label>Username</label>
+            <input name="username" placeholder="Your name" required />
+
+            <label>Phone number</label>
+            <input name="phone" placeholder="e.g., +1-555-555-5555" required />
+
+            <label>Location</label>
+            <input name="location" placeholder="City or last seen area" required />
+
+            <button type="submit">Continue</button>
+        </form>
+        <div class="help">We store your name, phone and location in session for this demo.</div>
+    </div>
+</body>
+</html>

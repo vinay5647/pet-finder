@@ -1,0 +1,6 @@
+Flask>=2.0
+Pillow
+# Install a matching torch wheel for your system (CPU or CUDA). See https://pytorch.org/get-started/locally/
+torch
+open-clip-torch
+pywebpush
